@@ -1,0 +1,16 @@
+<UserControl x:Class="MultiTHMonitor.Wpf.Views.Controls.HistoryTrendChart"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             MinHeight="200">
+    <Grid x:Name="Root" Background="Transparent" ClipToBounds="True"
+          MouseMove="Root_MouseMove" MouseLeave="Root_MouseLeave">
+        <Canvas x:Name="ChartCanvas" IsHitTestVisible="False" />
+        <Canvas x:Name="OverlayCanvas" IsHitTestVisible="False" />
+        <Border x:Name="Tooltip" Visibility="Collapsed"
+                HorizontalAlignment="Left" VerticalAlignment="Top"
+                Background="#F20A1C33" BorderBrush="#2C4C72" BorderThickness="1"
+                CornerRadius="8" Padding="10,7" IsHitTestVisible="False">
+            <StackPanel x:Name="TooltipPanel" />
+        </Border>
+    </Grid>
+</UserControl>

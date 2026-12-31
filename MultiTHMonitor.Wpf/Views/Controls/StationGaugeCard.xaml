@@ -1,0 +1,39 @@
+﻿<UserControl x:Class="MultiTHMonitor.Wpf.Views.Controls.StationGaugeCard" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" x:Name="Root" d:DesignHeight="230" d:DesignWidth="260"
+             mc:Ignorable="d">
+    <Border Background="Transparent" ClipToBounds="True">
+        <Grid>
+            <!--  左上角站点标签：颜色随预警/报警联动  -->
+            <Border Padding="12,6" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Background="{Binding StationTagBrush, ElementName=Root}">
+                <TextBlock FontSize="18" FontWeight="Bold" Foreground="#FFFFFF"
+                           Text="{Binding StationName, ElementName=Root}" />
+            </Border>
+
+            <!--  仪表盘绘制画布  -->
+            <Canvas x:Name="GaugeCanvas" Width="260" Height="230" HorizontalAlignment="Center"
+                    VerticalAlignment="Center" />
+
+            <!--  底部实时温湿度  -->
+            <StackPanel Margin="0,0,0,12" HorizontalAlignment="Center" VerticalAlignment="Bottom" Orientation="Horizontal">
+                <TextBlock VerticalAlignment="Center" FontSize="17" Foreground="#D6E4F5" Text="温度：" />
+                <TextBlock MinWidth="48" VerticalAlignment="Center" FontSize="21" FontWeight="Bold"
+                           Foreground="{Binding TemperatureBrush, ElementName=Root}"
+                           Text="{Binding TemperatureText, ElementName=Root}"
+                           TextAlignment="Center" />
+                <TextBlock Margin="0,0,14,0" VerticalAlignment="Center" FontSize="17"
+                           Foreground="{Binding TemperatureBrush, ElementName=Root}"
+                           Text="℃" />
+
+                <TextBlock VerticalAlignment="Center" FontSize="17" Foreground="#D6E4F5" Text="湿度：" />
+                <TextBlock MinWidth="48" VerticalAlignment="Center" FontSize="21" FontWeight="Bold"
+                           Foreground="{Binding HumidityBrush, ElementName=Root}"
+                           Text="{Binding HumidityText, ElementName=Root}"
+                           TextAlignment="Center" />
+                <TextBlock VerticalAlignment="Center" FontSize="17"
+                           Foreground="{Binding HumidityBrush, ElementName=Root}"
+                           Text="%" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

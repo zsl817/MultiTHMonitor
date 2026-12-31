@@ -1,0 +1,109 @@
+﻿<Window x:Class="MultiTHMonitor.Wpf.Views.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:MultiTHMonitor.Wpf.Views.Controls"
+        xmlns:dialogs="clr-namespace:MultiTHMonitor.Wpf.Dialogs"
+        xmlns:config="clr-namespace:MultiTHMonitor.Wpf.Views.Pages.Config"
+        xmlns:user="clr-namespace:MultiTHMonitor.Wpf.Views.Pages.User"
+        xmlns:vm="clr-namespace:MultiTHMonitor.ViewModel.ViewModels;assembly=MultiTHMonitor.ViewModel"
+        xmlns:vmDialogs="clr-namespace:MultiTHMonitor.ViewModel.Dialogs;assembly=MultiTHMonitor.ViewModel"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" Title="多温湿度采集监控系统" Background="#08172E"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen" WindowState="Maximized" WindowStyle="None"
+        mc:Ignorable="d">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <!--  业务弹窗（如通信组配置、变量配置）内容 → 视图映射，由 DataTemplate 按 ViewModel 类型自动渲染  -->
+        <DataTemplate DataType="{x:Type vm:GroupConfigViewModel}">
+            <config:GroupConfig />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:VariableConfigViewModel}">
+            <config:VariableConfig />
+        </DataTemplate>
+        <!--  系统日志弹窗（用户管理页入口打开）  -->
+        <DataTemplate DataType="{x:Type vm:LogDialogViewModel}">
+            <user:LogDialog />
+        </DataTemplate>
+        <!--  退出确认弹窗内容 → 视图映射（由 DataTemplate 按 ViewModel 类型自动渲染）  -->
+        <DataTemplate DataType="{x:Type vmDialogs:ExitConfirmDialogViewModel}">
+            <dialogs:ExitConfirmDialog />
+        </DataTemplate>
+        <!--  报警限值编辑弹窗（参数设置页点击限值打开）  -->
+        <DataTemplate DataType="{x:Type vmDialogs:LimitEditDialogViewModel}">
+            <dialogs:LimitEditDialog />
+        </DataTemplate>
+        <!--  用户新增 / 编辑弹窗（用户管理页打开）  -->
+        <DataTemplate DataType="{x:Type vmDialogs:UserEditDialogViewModel}">
+            <dialogs:UserEditDialog />
+        </DataTemplate>
+        <!--  重置密码弹窗（用户管理页打开）  -->
+        <DataTemplate DataType="{x:Type vmDialogs:ResetPasswordDialogViewModel}">
+            <dialogs:ResetPasswordDialog />
+        </DataTemplate>
+        <!--  切换账号弹窗（主窗口退出确认中打开，不关闭主窗口）  -->
+        <DataTemplate DataType="{x:Type vmDialogs:SwitchUserDialogViewModel}">
+            <dialogs:SwitchUserDialog />
+        </DataTemplate>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <!--  顶部：公共 HeaderBar  -->
+            <RowDefinition Height="*" />
+            <!--  中部：内容区  -->
+        </Grid.RowDefinitions>
+
+        <!--  顶部公共控件（导航菜单 + 信息条）  -->
+        <controls:HeaderBar Grid.Row="0" DataContext="{Binding}" />
+
+        <!--  中部内容区：根据 CurrentPage 自动渲染对应页面  -->
+        <Grid Grid.Row="1" Margin="0,4,0,4">
+            <ContentControl Content="{Binding CurrentPage}" />
+
+            <!--  当前账号没有任何菜单权限时的占位提示（菜单加载完成后才显示）  -->
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding NavBar.MenuItems.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsMenuLoaded}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <Border Width="78" Height="78" HorizontalAlignment="Center" Background="#152B48" CornerRadius="20">
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="34"
+                               Foreground="#3D6FA8" Text="🔒" />
+                </Border>
+                <TextBlock Margin="0,18,0,0" HorizontalAlignment="Center" FontSize="17" FontWeight="SemiBold"
+                           Foreground="#9BB9DD" Text="当前账号暂无可用菜单" />
+                <TextBlock Margin="0,8,0,0" HorizontalAlignment="Center" FontSize="12.5" Foreground="#5F7C9E"
+                           Text="请联系超级管理员在「用户管理」中为您的账号分配菜单权限" />
+            </StackPanel>
+        </Grid>
+
+        <!--
+            公用弹窗宿主：所有需要遮罩的弹窗统一走这里。
+            只需向 ShowDialog 塞入要弹出的组件（Content），宿主负责遮罩 + 居中承载，
+            尺寸 / 边框 / 关闭按钮由组件自身决定。退出确认、通信组配置及未来任意弹窗均复用。
+        -->
+        <controls:DialogHost x:Name="RootDialogHost" Grid.RowSpan="2" Panel.ZIndex="999"
+                             Visibility="{Binding IsDialogOpen, Converter={StaticResource BoolToVis}}"
+                             DialogContent="{Binding CurrentDialog}" />
+
+        <!--  全局提示条：任意 ViewModel 注入 IToastService 调用即可显示在窗口顶部（成功/失败/警告/信息）  -->
+        <Border Grid.RowSpan="2" Panel.ZIndex="1100"
+                HorizontalAlignment="Center" VerticalAlignment="Top"
+                Margin="0,176,0,0" Padding="20,10"
+                Background="#EE0E2238" BorderBrush="{Binding Toast.MessageColor}" BorderThickness="1"
+                CornerRadius="8" IsHitTestVisible="False"
+                Visibility="{Binding Toast.IsVisible, Converter={StaticResource BoolToVis}}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" FontSize="14" FontWeight="Bold"
+                           Foreground="{Binding Toast.MessageColor}" Text="{Binding Toast.Icon}" />
+                <TextBlock VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"
+                           Foreground="{Binding Toast.MessageColor}" Text="{Binding Toast.Message}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

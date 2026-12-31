@@ -1,0 +1,36 @@
+# .NET 构建产物
+bin/
+obj/
+*.cache
+*.user
+*.suo
+*.pdb
+*.dll
+*.exe
+
+# IDE
+.vs/
+.idea/
+*.swp
+
+# WorkBuddy / 临时工作目录
+.workbuddy/
+.demo_tmp/
+.demo_run/
+.fresh_test/
+.fresh_test2/
+.audit_test/
+
+# 运行时数据
+*.db
+*.db-shm
+*.db-wal
+logs/
+*.log
+
+# 历史趋势导出
+*.csv
+
+# 系统文件
+Thumbs.db
+.DS_Store

@@ -1,0 +1,57 @@
+<Window x:Class="MultiTHMonitor.Wpf.Views.LoginWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" Title="登录" Width="400" Height="412"
+        Background="#08172E" ResizeMode="NoResize" WindowStartupLocation="CenterScreen" WindowStyle="None"
+        mc:Ignorable="d">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Resources/Styles/LoginStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Border Style="{StaticResource LoginRootBorderStyle}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!--  标题区  -->
+            <StackPanel Grid.Row="0" Margin="0,33,0,8">
+                <Rectangle Style="{StaticResource LoginTitleAccentBarStyle}" />
+                <TextBlock Style="{StaticResource LoginTitleTextStyle}" Text="多温湿度采集监控系统" />
+                <TextBlock Style="{StaticResource LoginSubtitleTextStyle}" Text="Multi-TH Monitoring System" />
+            </StackPanel>
+
+            <!--  登录表单  -->
+            <StackPanel Grid.Row="1" Width="280" Margin="0,0,0,26" HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource LoginLabelStyle}" Text="用户名" />
+                <TextBox Style="{StaticResource InputBoxStyle}" Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Margin="0,14,0,6"
+                           Style="{StaticResource LoginLabelStyle}"
+                           Text="密码" />
+                <PasswordBox x:Name="PasswordInput" PasswordChanged="PasswordInput_PasswordChanged"
+                             Style="{StaticResource PasswordBoxStyle}" />
+
+                <TextBlock Margin="0,10,0,0"
+                           Style="{StaticResource LoginErrorTextStyle}"
+                           Text="{Binding ErrorMessage}" />
+
+                <Button Margin="0,10,0,0"
+                        Command="{Binding LoginCommand}"
+                        Content="登 录"
+                        Style="{StaticResource PrimaryButtonStyle}" />
+            </StackPanel>
+
+            <!--  右上角关闭按钮  -->
+            <Button Margin="0,10,10,0" HorizontalAlignment="Right" VerticalAlignment="Top"
+                    Command="{Binding ExitCommand}"
+                    Content="✕"
+                    Style="{StaticResource WindowCloseButtonStyle}"
+                    ToolTip="关闭" />
+        </Grid>
+    </Border>
+</Window>

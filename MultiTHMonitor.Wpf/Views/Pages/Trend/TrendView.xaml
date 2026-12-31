@@ -1,0 +1,688 @@
+<UserControl x:Class="MultiTHMonitor.Wpf.Views.Pages.Trend.TrendView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:MultiTHMonitor.Wpf.Views.Controls"
+             d:DesignHeight="860" d:DesignWidth="1280"
+             mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../Config/DialogStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+            <!--  ============ 面板卡片  ============  -->
+            <Style x:Key="PanelCard" TargetType="Border">
+                <Setter Property="Background" Value="#111F35" />
+                <Setter Property="BorderBrush" Value="#263B59" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="12" />
+            </Style>
+
+            <Style x:Key="SubPanel" TargetType="Border">
+                <Setter Property="Background" Value="#0F2038" />
+                <Setter Property="BorderBrush" Value="#1E3A5C" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="12" />
+            </Style>
+
+            <Style x:Key="FilterLabel" TargetType="TextBlock">
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="#7E9CBF" />
+                <Setter Property="Margin" Value="0,0,8,0" />
+            </Style>
+
+            <!--  ============ 按钮  ============  -->
+            <Style x:Key="HeaderButton" TargetType="Button">
+                <Setter Property="Height" Value="32" />
+                <Setter Property="Padding" Value="16,0" />
+                <Setter Property="FontSize" Value="12.5" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="#FFFFFF" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Opacity" Value="0.86" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bd" Property="Opacity" Value="0.7" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Bd" Property="Opacity" Value="0.4" />
+                                    <Setter Property="Cursor" Value="Arrow" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!--  站点胶囊  -->
+            <Style x:Key="StationChip" TargetType="Button">
+                <Setter Property="Margin" Value="0,0,6,0" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="#A9C3E0" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" Padding="10,3" CornerRadius="14"
+                                    Background="#12283F" BorderBrush="#244468" BorderThickness="1">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#3D8BF2" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#16385F" />
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#3D8BF2" />
+                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="False">
+                                    <Setter Property="Opacity" Value="0.45" />
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!--  分段指标按钮  -->
+            <Style x:Key="MetricButton" TargetType="Button">
+                <Setter Property="Padding" Value="12,3" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="#93AECD" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Foreground" Value="#DCE8F8" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#1F4C86" />
+                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!--  时间档位按钮  -->
+            <Style x:Key="RangeButton" TargetType="Button">
+                <Setter Property="Margin" Value="0,0,6,0" />
+                <Setter Property="Padding" Value="10,3" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="#93AECD" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" Background="#0C1D33" BorderBrush="#223C5C" BorderThickness="1"
+                                    CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#3D8BF2" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#1F4C86" />
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#3D8BF2" />
+                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!--  报警事件行按钮  -->
+            <Style x:Key="EventRowButton" TargetType="Button">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" Background="Transparent" Padding="4,5" CornerRadius="6">
+                                <ContentPresenter />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#17304F" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!--  统计表状态徽标  -->
+            <Style x:Key="StatusBadgeBorder" TargetType="Border">
+                <Setter Property="CornerRadius" Value="9" />
+                <Setter Property="Padding" Value="8,2" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="Background" Value="#1A2A45" />
+                <Setter Property="BorderBrush" Value="#2A4568" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding StatusKind}" Value="alarm">
+                        <Setter Property="Background" Value="#26FF4D4F" />
+                        <Setter Property="BorderBrush" Value="#66FF4D4F" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding StatusKind}" Value="normal">
+                        <Setter Property="Background" Value="#1F3AE374" />
+                        <Setter Property="BorderBrush" Value="#523AE374" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="StatusBadgeText" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Foreground" Value="#7F9CBE" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding StatusKind}" Value="alarm">
+                        <Setter Property="Foreground" Value="#FF7A7A" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding StatusKind}" Value="normal">
+                        <Setter Property="Foreground" Value="#3AE374" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!--  大屏整屏布局：不出现整页滚动条，趋势主图与底部面板按剩余高度自适应  -->
+    <Grid Background="#0B1E38">
+        <Grid Margin="24,10,24,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="1.2*" MinHeight="200" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="0.8*" MinHeight="200" />
+            </Grid.RowDefinitions>
+
+            <!--  ============ 页头  ============  -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock FontSize="19" FontWeight="Bold" Foreground="#E5EFFB" Text="历史趋势" />
+                    <TextBlock Margin="0,3,0,0" FontSize="11.5" Foreground="#7E9CBF"
+                               Text="回溯 6 个站点的温湿度历史曲线，叠加限值与报警时段，支持统计与 CSV 导出" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal">
+                    <Button Background="#1B3454" Command="{Binding ExportCsvCommand}"
+                            Content="导出 CSV" Foreground="#CDE0F7" Style="{StaticResource HeaderButton}"
+                            ToolTip="导出当前站点与时间范围的原始采样数据（≤ 7 天）" />
+                    <Button Margin="10,0,0,0" Background="#2675D8" Command="{Binding QueryCommand}"
+                            Content="查询" Style="{StaticResource HeaderButton}" />
+                </StackPanel>
+            </Grid>
+
+            <!--  ============ 筛选工具条  ============  -->
+            <Border Grid.Row="1" Margin="0,8,0,0" Padding="12,8" Style="{StaticResource PanelCard}">
+                <StackPanel>
+                    <!--  第一行：站点 + 指标  -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource FilterLabel}" Text="站点" />
+                        <ItemsControl ItemsSource="{Binding StationOptions}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Tag="{Binding IsSelected}"
+                                            Command="{Binding DataContext.ToggleStationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            Style="{StaticResource StationChip}"
+                                            ToolTip="点击显示 / 隐藏该站点曲线">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="8" Height="8" Margin="0,0,6,0"
+                                                     Fill="{Binding ColorHex}" VerticalAlignment="Center" />
+                                            <TextBlock VerticalAlignment="Center" Text="{Binding Name}" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Margin="14,0,8,0" Style="{StaticResource FilterLabel}" Text="指标" />
+                        <Border Padding="2" Background="#0C1D33" BorderBrush="#223C5C" BorderThickness="1"
+                                CornerRadius="8" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Tag="{Binding IsTempSelected}" Command="{Binding SelectMetricCommand}"
+                                        CommandParameter="temp" Content="温度 ℃" Style="{StaticResource MetricButton}" />
+                                <Button Tag="{Binding IsHumiSelected}" Command="{Binding SelectMetricCommand}"
+                                        CommandParameter="humi" Content="湿度 %RH" Style="{StaticResource MetricButton}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!--  第二行：时间范围 + 自定义时间  -->
+                    <StackPanel Margin="0,7,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource FilterLabel}" Text="时间范围" />
+                        <ItemsControl ItemsSource="{Binding RangeOptions}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Tag="{Binding IsSelected}"
+                                            Command="{Binding DataContext.SelectRangeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            Content="{Binding Label}"
+                                            Style="{StaticResource RangeButton}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Margin="12,0,6,0" Style="{StaticResource FilterLabel}" Text="自定义" />
+                        <TextBox Width="146" Height="28" Padding="8,0" FontSize="12"
+                                 Text="{Binding FromText, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="开始时间，格式 yyyy-MM-dd HH:mm" />
+                        <TextBlock Margin="7,0" VerticalAlignment="Center" FontSize="12" Foreground="#6F8CB0" Text="→" />
+                        <TextBox Width="146" Height="28" Padding="8,0" FontSize="12"
+                                 Text="{Binding ToText, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="结束时间，格式 yyyy-MM-dd HH:mm" />
+                        <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="11" Foreground="#6F8CB0"
+                                   Text="格式 yyyy-MM-dd HH:mm" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!--  ============ 趋势主图（自适应剩余高度）  ============  -->
+            <Border Grid.Row="2" Margin="0,8,0,0" Padding="12,8,12,6" Style="{StaticResource PanelCard}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="#E6F0FC"
+                                       Text="{Binding ChartTitle}" />
+                            <TextBlock Margin="0,2,0,0" FontSize="11" Foreground="#7F9CBE"
+                                       Text="{Binding ChartSubtitle}" />
+                        </StackPanel>
+
+                        <!--  图例：高/低限参考线 + 报警时段  -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal"
+                                    Visibility="{Binding HasReferenceLimit, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Line Width="18" X1="0" X2="18" Y1="1" Y2="1" Stroke="#FFB454"
+                                      StrokeThickness="2" StrokeDashArray="4,3" VerticalAlignment="Center" />
+                                <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11"
+                                           Foreground="#9BB6D6" Text="{Binding HighLimitText}" />
+                            </StackPanel>
+                            <StackPanel Margin="14,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Line Width="18" X1="0" X2="18" Y1="1" Y2="1" Stroke="#5CC8FF"
+                                      StrokeThickness="2" StrokeDashArray="4,3" VerticalAlignment="Center" />
+                                <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11"
+                                           Foreground="#9BB6D6" Text="{Binding LowLimitText}" />
+                            </StackPanel>
+                            <StackPanel Margin="14,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="14" Height="10" Background="#44FF4D4F" CornerRadius="2"
+                                        VerticalAlignment="Center" />
+                                <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11"
+                                           Foreground="#9BB6D6" Text="报警时段" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <controls:HistoryTrendChart Grid.Row="1" Snapshot="{Binding ChartSnapshot}" />
+
+                    <!--  加载遮罩  -->
+                    <Border Grid.RowSpan="2" Background="#B30F2038" CornerRadius="8"
+                            Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   FontSize="13" Foreground="#9FC2E8" Text="正在查询历史数据…" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!--  ============ KPI 摘要  ============  -->
+            <Grid Grid.Row="3" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Padding="12,7" Style="{StaticResource SubPanel}">
+                    <StackPanel>
+                        <TextBlock FontSize="11.5" Foreground="#7E9CBF" Text="{Binding AvgLabel}" />
+                        <StackPanel Margin="0,2,0,0" Orientation="Horizontal">
+                            <TextBlock FontSize="22" FontWeight="SemiBold" Foreground="#F2F7FF"
+                                       Text="{Binding AvgValue}" />
+                            <TextBlock Margin="4,0,0,2" VerticalAlignment="Bottom" FontSize="11.5"
+                                       Foreground="#8FB0D4" Text="{Binding MetricUnit}" />
+                        </StackPanel>
+                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="#6F8CB0"
+                                   Text="所选站点在时间范围内的均值" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Padding="12,7" Style="{StaticResource SubPanel}">
+                    <StackPanel>
+                        <TextBlock FontSize="11.5" Foreground="#7E9CBF" Text="{Binding MaxLabel}" />
+                        <StackPanel Margin="0,2,0,0" Orientation="Horizontal">
+                            <TextBlock FontSize="22" FontWeight="SemiBold" Foreground="#F2F7FF"
+                                       Text="{Binding MaxValue}" />
+                            <TextBlock Margin="4,0,0,2" VerticalAlignment="Bottom" FontSize="11.5"
+                                       Foreground="#8FB0D4" Text="{Binding MetricUnit}" />
+                        </StackPanel>
+                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="#6F8CB0"
+                                   Text="{Binding MaxNote}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="4" Padding="12,7" Style="{StaticResource SubPanel}">
+                    <StackPanel>
+                        <TextBlock FontSize="11.5" Foreground="#7E9CBF" Text="{Binding MinLabel}" />
+                        <StackPanel Margin="0,2,0,0" Orientation="Horizontal">
+                            <TextBlock FontSize="22" FontWeight="SemiBold" Foreground="#F2F7FF"
+                                       Text="{Binding MinValue}" />
+                            <TextBlock Margin="4,0,0,2" VerticalAlignment="Bottom" FontSize="11.5"
+                                       Foreground="#8FB0D4" Text="{Binding MetricUnit}" />
+                        </StackPanel>
+                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="#6F8CB0"
+                                   Text="{Binding MinNote}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="6" Padding="12,7" Style="{StaticResource SubPanel}">
+                    <StackPanel>
+                        <TextBlock FontSize="11.5" Foreground="#7E9CBF" Text="报警次数" />
+                        <StackPanel Margin="0,2,0,0" Orientation="Horizontal">
+                            <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding AlarmCount}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#F2F7FF" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasAlarmCount}" Value="True">
+                                                <Setter Property="Foreground" Value="#FF7A7A" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Margin="4,0,0,2" VerticalAlignment="Bottom" FontSize="11.5"
+                                       Foreground="#8FB0D4" Text="次" />
+                        </StackPanel>
+                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="#6F8CB0"
+                                   Text="来源于「设备报警」日志的异常触发次数" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!--  ============ 底部：站点统计 + 报警事件（填充剩余高度）  ============  -->
+            <Grid Grid.Row="4" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.12*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="0.88*" />
+                </Grid.ColumnDefinitions>
+
+                <!--  站点统计  -->
+                <Border Grid.Column="0" Padding="12,9,11,8" Style="{StaticResource SubPanel}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" FontSize="13" FontWeight="SemiBold" Foreground="#E6F0FC"
+                                       Text="站点统计" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="11" Foreground="#6F8CB0"
+                                       Text="{Binding StatSubTitle}" />
+                        </Grid>
+
+                        <Grid Grid.Row="1" Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="66" />
+                                <ColumnDefinition Width="66" />
+                                <ColumnDefinition Width="66" />
+                                <ColumnDefinition Width="66" />
+                                <ColumnDefinition Width="84" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" FontSize="11" Foreground="#7F9CBE" Text="站点" />
+                            <TextBlock Grid.Column="1" HorizontalAlignment="Right" FontSize="11" Foreground="#7F9CBE" Text="最高" />
+                            <TextBlock Grid.Column="2" HorizontalAlignment="Right" FontSize="11" Foreground="#7F9CBE" Text="最低" />
+                            <TextBlock Grid.Column="3" HorizontalAlignment="Right" FontSize="11" Foreground="#7F9CBE" Text="平均" />
+                            <TextBlock Grid.Column="4" HorizontalAlignment="Right" FontSize="11" Foreground="#7F9CBE" Text="报警次数" />
+                            <TextBlock Grid.Column="5" HorizontalAlignment="Right" FontSize="11" Foreground="#7F9CBE" Text="状态" />
+                        </Grid>
+                        <Border Grid.Row="2" Height="1" Margin="0,5,0,0" Background="#1E3A5C" />
+
+                        <Grid Grid.Row="3">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding StationStats}" Margin="0,1,4,0" VerticalAlignment="Stretch">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="0,5" BorderBrush="#162C48" BorderThickness="0,0,0,1">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="66" />
+                                                    <ColumnDefinition Width="66" />
+                                                    <ColumnDefinition Width="66" />
+                                                    <ColumnDefinition Width="66" />
+                                                    <ColumnDefinition Width="84" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Ellipse Width="8" Height="8" Margin="0,0,7,0" Fill="{Binding ColorHex}"
+                                                             VerticalAlignment="Center" />
+                                                    <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="#E6F0FC"
+                                                               Text="{Binding StationName}" />
+                                                </StackPanel>
+
+                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                           FontSize="12" Foreground="#D6E4F5" Text="{Binding MaxText}" />
+                                                <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                           FontSize="12" Foreground="#D6E4F5" Text="{Binding MinText}" />
+                                                <TextBlock Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                           FontSize="12" Foreground="#D6E4F5" Text="{Binding AvgText}" />
+                                                <TextBlock Grid.Column="4" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                           FontSize="12" Foreground="#D6E4F5" Text="{Binding AlarmCount}" />
+
+                                                <Border Grid.Column="5" VerticalAlignment="Center" Style="{StaticResource StatusBadgeBorder}">
+                                                    <TextBlock HorizontalAlignment="Center" Style="{StaticResource StatusBadgeText}"
+                                                               Text="{Binding StatusText}" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            </ScrollViewer>
+
+                            <!--  未选站点空态  -->
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" Foreground="#6F8CB0"
+                                       Text="请至少选择一个站点查看统计">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding StationStats.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!--  报警事件  -->
+                <Border Grid.Column="2" Padding="12,9,11,8" Style="{StaticResource SubPanel}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" FontSize="13" FontWeight="SemiBold" Foreground="#E6F0FC"
+                                       Text="报警事件" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="11" Foreground="#6F8CB0"
+                                       Text="点击可定位到曲线位置" />
+                        </Grid>
+                        <Border Grid.Row="1" Height="1" Margin="0,6,0,4" Background="#1E3A5C" />
+
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      Visibility="{Binding HasAlarmEvents, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl ItemsSource="{Binding AlarmEvents}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Command="{Binding DataContext.LocateEventCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Style="{StaticResource EventRowButton}"
+                                                ToolTip="点击在图表上定位该事件时刻">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <Ellipse Grid.Column="0" Width="8" Height="8" Margin="0,5,8,0"
+                                                         VerticalAlignment="Top">
+                                                    <Ellipse.Style>
+                                                        <Style TargetType="Ellipse">
+                                                            <Setter Property="Fill" Value="#3AE374" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsAlarm}" Value="True">
+                                                                    <Setter Property="Fill" Value="#FF4D4F" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Ellipse.Style>
+                                                </Ellipse>
+
+                                                <StackPanel Grid.Column="1">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Border CornerRadius="8" Padding="6,1" BorderThickness="1">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Background" Value="#1F3AE374" />
+                                                                    <Setter Property="BorderBrush" Value="#523AE374" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsAlarm}" Value="True">
+                                                                            <Setter Property="Background" Value="#26FF4D4F" />
+                                                                            <Setter Property="BorderBrush" Value="#66FF4D4F" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <TextBlock FontSize="11" Text="{Binding BadgeText}">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Foreground" Value="#3AE374" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsAlarm}" Value="True">
+                                                                                <Setter Property="Foreground" Value="#FF7A7A" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                        </Border>
+                                                        <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" FontSize="12"
+                                                                   Foreground="#E6F0FC" Text="{Binding Title}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <TextBlock Margin="0,2,0,0" FontSize="11" Foreground="#8FAACB"
+                                                               Text="{Binding Description}" TextWrapping="Wrap" />
+                                                </StackPanel>
+
+                                                <TextBlock Grid.Column="2" Margin="8,2,0,0" VerticalAlignment="Top"
+                                                           FontSize="11" Foreground="#6F8CB0" Text="{Binding TimeText}" />
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <TextBlock Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   FontSize="12" Foreground="#6F8CB0"
+                                   Text="当前时间范围内无报警事件">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasAlarmEvents}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

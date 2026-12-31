@@ -1,0 +1,171 @@
+<UserControl x:Class="MultiTHMonitor.Wpf.Views.Pages.Monitor.MonitorView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:MultiTHMonitor.Wpf.Views.Controls"
+             xmlns:models="clr-namespace:MultiTHMonitor.Core.Models;assembly=MultiTHMonitor.Core" xmlns:entities="clr-namespace:MultiTHMonitor.Core.Entities;assembly=MultiTHMonitor.Core">
+    <Grid Margin="10" Background="#0B1E38">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1*" />
+            <ColumnDefinition Width="1*" />
+        </Grid.ColumnDefinitions>
+
+        <!--  ================= 左侧：6 个站点仪表盘 =================  -->
+        <Border Grid.Column="0" Padding="6" Background="#081A33" BorderBrush="#173A6B"
+                BorderThickness="1" CornerRadius="6">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Stations}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type models:StationData}">
+                            <controls:StationGaugeCard Height="220" Margin="5"
+                                                       HasData="{Binding HasData}"
+                                                       HumiAlarmEnabled="{Binding HumiAlarmEnabled}"
+                                                       HumiHighLimit="{Binding HumiHighLimit}"
+                                                       HumiLowLimit="{Binding HumiLowLimit}"
+                                                       Humidity="{Binding Humidity}"
+                                                       InnerRadiusRatio="{Binding InnerRadiusRatio}"
+                                                       InnerRingGap="{Binding InnerRingGap}"
+                                                       InnerThickness="{Binding InnerThickness}"
+                                                       OuterRadiusRatio="{Binding OuterRadiusRatio}"
+                                                       OuterThickness="{Binding OuterThickness}"
+                                                       ScaleMax="{Binding ScaleMax}"
+                                                       ScaleMin="{Binding ScaleMin}"
+                                                       ScaleStep="{Binding ScaleStep}"
+                                                       StationName="{Binding StationName}"
+                                                       TempAlarmEnabled="{Binding TempAlarmEnabled}"
+                                                       TempHighLimit="{Binding TempHighLimit}"
+                                                       TempLowLimit="{Binding TempLowLimit}"
+                                                       Temperature="{Binding Temperature}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!--  ================= 右侧：趋势 + 图例 + 日志 =================  -->
+        <Grid Grid.Column="1" Margin="10,0,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="1.25*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="0.75*" />
+            </Grid.RowDefinitions>
+
+            <!--  趋势区（标题 + 图表合并在一个带边框容器里）  -->
+            <Border Grid.Row="0" Padding="8" Background="#081A33" BorderBrush="#173A6B"
+                    BorderThickness="1" CornerRadius="6">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Height="26" Margin="0,0,0,6" Padding="10,0"
+                            HorizontalAlignment="Left" Background="#0F315E" CornerRadius="3">
+                        <TextBlock VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF"
+                                   Text="实时趋势" />
+                    </Border>
+                    <controls:RealtimeTrendChart Grid.Row="1" Series="{Binding TrendSeries}" />
+                </Grid>
+            </Border>
+
+            <!--  图例勾选框  -->
+            <Border Grid.Row="1" Margin="0,8,0,8" Padding="8,6" Background="#081A33"
+                    BorderBrush="#173A6B" BorderThickness="1" CornerRadius="6">
+                <ItemsControl ItemsSource="{Binding TrendSeries}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="4" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type models:TrendSeries}">
+                            <CheckBox Margin="3,3" FontSize="12" Foreground="#D6E4F5"
+                                      IsChecked="{Binding IsVisible, Mode=TwoWay}">
+                                <CheckBox.Content>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Rectangle Width="10" Height="3" Margin="0,0,5,0" VerticalAlignment="Center"
+                                                   Fill="{Binding ColorHex}"
+                                                   RadiusX="1.5" RadiusY="1.5" />
+                                        <TextBlock Text="{Binding Title}" />
+                                    </StackPanel>
+                                </CheckBox.Content>
+                            </CheckBox>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+
+            <!--  系统日志区（紧凑，不再大空白）  -->
+            <Border Grid.Row="2" Padding="8" Background="#081A33" BorderBrush="#173A6B"
+                    BorderThickness="1" CornerRadius="6">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Height="26" Margin="0,0,0,6" Padding="10,0"
+                            HorizontalAlignment="Left" Background="#0F315E" CornerRadius="3">
+                        <TextBlock VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF"
+                                   Text="系统日志" />
+                    </Border>
+                    <ListBox Grid.Row="1" Background="Transparent" BorderThickness="0" ClipToBounds="True" FontSize="12"
+                             Foreground="#D6E4F5"
+                             ItemsSource="{Binding Logs}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="2,3" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Background" Value="Transparent" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type entities:LogEntity}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <!--  等级标签：按等级区分颜色（正常绿 / 警告橙 / 错误红 / 异常紫）  -->
+                                    <Border x:Name="Badge" Grid.Column="0" Width="40" Margin="0,0,8,0"
+                                            VerticalAlignment="Center" Padding="0,2"
+                                            Background="#123520" CornerRadius="3">
+                                        <TextBlock x:Name="LevelText" HorizontalAlignment="Center"
+                                                   FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="#3AE374" Text="正常" />
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center"
+                                               Foreground="#7FA8CE"
+                                               Text="{Binding CreatedAt, StringFormat=MM-dd HH:mm:ss}" />
+                                    <TextBlock Grid.Column="2" VerticalAlignment="Center" Foreground="#D6E4F5"
+                                               Text="{Binding Message}"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding Message}" />
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Level}" Value="Warning">
+                                        <Setter TargetName="Badge" Property="Background" Value="#3A2A0E" />
+                                        <Setter TargetName="LevelText" Property="Foreground" Value="#FFB020" />
+                                        <Setter TargetName="LevelText" Property="Text" Value="警告" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Level}" Value="Error">
+                                        <Setter TargetName="Badge" Property="Background" Value="#3A1616" />
+                                        <Setter TargetName="LevelText" Property="Foreground" Value="#FF6B6B" />
+                                        <Setter TargetName="LevelText" Property="Text" Value="错误" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Level}" Value="Exception">
+                                        <Setter TargetName="Badge" Property="Background" Value="#2E1747" />
+                                        <Setter TargetName="LevelText" Property="Foreground" Value="#C77DFF" />
+                                        <Setter TargetName="LevelText" Property="Text" Value="异常" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MultiTHMonitor.Core\MultiTHMonitor.Core.csproj" />
+    <ProjectReference Include="..\MultiTHMonitor.BLL\MultiTHMonitor.BLL.csproj" />
+    <ProjectReference Include="..\MultiTHMonitor.Communication\MultiTHMonitor.Communication.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Dialogs\" />
+    <Folder Include="Interfaces\" />
+    <Folder Include="Status\" />
+    <Folder Include="ViewModels\" />
+  </ItemGroup>
+
+</Project>

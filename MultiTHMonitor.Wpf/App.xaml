@@ -1,0 +1,33 @@
+﻿<Application x:Class="MultiTHMonitor.Wpf.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:alarm="clr-namespace:MultiTHMonitor.Wpf.Views.Pages.Alarm"
+             xmlns:config="clr-namespace:MultiTHMonitor.Wpf.Views.Pages.Config" xmlns:monitor="clr-namespace:MultiTHMonitor.Wpf.Views.Pages.Monitor" xmlns:recipe="clr-namespace:MultiTHMonitor.Wpf.Views.Pages.Recipe" xmlns:trend="clr-namespace:MultiTHMonitor.Wpf.Views.Pages.Trend"
+             xmlns:user="clr-namespace:MultiTHMonitor.Wpf.Views.Pages.User" xmlns:vm="clr-namespace:MultiTHMonitor.ViewModel.ViewModels;assembly=MultiTHMonitor.ViewModel" ShutdownMode="OnExplicitShutdown">
+
+    <Application.Resources>
+
+        <!--  页面视图模型 → 视图映射  -->
+        <DataTemplate DataType="{x:Type vm:MonitorViewModel}">
+            <monitor:MonitorView />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:ConfigViewModel}">
+            <config:ConfigView />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:RecipeViewModel}">
+            <recipe:RecipeView />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:AlarmViewModel}">
+            <alarm:AlarmView />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:TrendViewModel}">
+            <trend:TrendView />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:UserViewModel}">
+            <user:UserView />
+        </DataTemplate>
+
+    </Application.Resources>
+</Application>

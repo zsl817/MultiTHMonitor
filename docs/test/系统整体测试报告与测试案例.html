@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多温湿度采集监控系统 · 整体测试报告与测试案例</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#f2f6fb; color:#1d2c3f; font-family:"Microsoft YaHei UI","Microsoft YaHei","Segoe UI",sans-serif; font-size:14px; line-height:1.7; }
+  .hero { background: linear-gradient(135deg,#0a1b33 0%,#12355f 55%,#0b2747 100%); color:#eaf4ff; padding:38px 0 30px; border-bottom:3px solid #2ee0d0; }
+  .wrap { width:1180px; max-width:94%; margin:0 auto; }
+  .eyebrow { font-size:12px; letter-spacing:2px; color:#2ee0d0; font-weight:600; }
+  h1 { margin:10px 0 6px; font-size:30px; letter-spacing:1px; }
+  .hero p { margin:0; color:#a8c8e8; font-size:13.5px; }
+  .meta { margin-top:18px; display:flex; flex-wrap:wrap; gap:10px; }
+  .meta span { background:rgba(46,224,208,.10); border:1px solid rgba(46,224,208,.30); color:#bfe9e4; border-radius:20px; padding:4px 14px; font-size:12.5px; }
+  .cards { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin:-26px 0 24px; position:relative; }
+  .card { background:#fff; border:1px solid #dbe6f2; border-radius:12px; padding:16px 18px; box-shadow:0 8px 22px rgba(18,48,84,.08); }
+  .card .k { font-size:12px; color:#6a7f99; }
+  .card .v { font-size:30px; font-weight:700; color:#0e2a4a; line-height:1.25; margin-top:4px; }
+  .card .v.green { color:#128a55; }
+  .card .v.red { color:#c0392b; }
+  .card .d { font-size:11.5px; color:#8a9bb0; margin-top:2px; }
+  section { background:#fff; border:1px solid #dbe6f2; border-radius:12px; padding:24px 28px 26px; margin-bottom:20px; box-shadow:0 4px 14px rgba(18,48,84,.04); }
+  h2 { font-size:19px; margin:0 0 14px; color:#0e2a4a; padding-left:12px; border-left:4px solid #1e88e5; line-height:1.3; }
+  h3 { font-size:15px; margin:20px 0 8px; color:#14395f; }
+  h3.group-title { margin-top:22px; padding:6px 12px; background:#eef5fc; border-left:4px solid #2ee0d0; border-radius:4px; }
+  p { margin:8px 0; }
+  .lead { color:#40556e; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin:10px 0 8px; }
+  th { background:#eef4fb; color:#3c5878; font-weight:600; text-align:left; padding:9px 10px; border-bottom:2px solid #d5e3f2; white-space:nowrap; }
+  td { padding:10px; border-bottom:1px solid #e6eef7; vertical-align:top; }
+  tbody tr:hover { background:#f8fbff; }
+  table.cases td { font-size:12.5px; line-height:1.65; }
+  .mono { font-family:Consolas,"SFMono-Regular",monospace; font-size:12px; color:#3f5f84; white-space:nowrap; }
+  .sub { color:#5e738c; font-size:12.5px; margin-top:4px; line-height:1.65; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:10px; font-size:11.5px; font-weight:700; letter-spacing:.5px; white-space:nowrap; }
+  .pill.pass { background:#e7f8ef; color:#128a55; border:1px solid #b5e6cd; }
+  .pill.fail { background:#fdecea; color:#c0392b; border:1px solid #f5c6c0; }
+  .pill.fixed { background:#e8f3ff; color:#1565c0; border:1px solid #bcd9fb; }
+  .sev { display:inline-block; padding:2px 8px; border-radius:6px; font-size:11.5px; font-weight:700; white-space:nowrap; }
+  .sev-high { background:#fdecea; color:#b32b1f; }
+  .sev-mid { background:#fff4e0; color:#a96300; }
+  .sev-low { background:#eef4fb; color:#3f6085; }
+  .callout { border-radius:10px; padding:14px 18px; margin:12px 0; font-size:13.5px; }
+  .callout.ok { background:#eefaf3; border:1px solid #b9e7d0; color:#1a5c40; }
+  .callout.warn { background:#fff8ec; border:1px solid #f4deb4; color:#7a5212; }
+  .callout.info { background:#eef5fd; border:1px solid #c8ddf5; color:#1c4a7c; }
+  ul { margin:6px 0 6px 20px; padding:0; }
+  li { margin:5px 0; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .mech { background:#f7faff; border:1px solid #dce9f7; border-radius:10px; padding:14px 16px; }
+  .mech h4 { margin:0 0 6px; font-size:13.5px; color:#123a63; }
+  .mech p { margin:0; font-size:12.5px; color:#4a627e; }
+  .diagram { background:#0c1f37; border-radius:12px; padding:12px; margin:12px 0 6px; }
+  .diagram svg { display:block; width:100%; height:auto; }
+  .small { font-size:12px; color:#7a8da4; }
+  .toc { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .toc a { text-decoration:none; color:#1565c0; background:#eef5fd; border:1px solid #d3e5f9; border-radius:8px; padding:4px 12px; font-size:12.5px; }
+  footer { text-align:center; color:#8195ad; font-size:12px; padding:8px 0 28px; }
+  @media print {
+    body { background:#fff; }
+    .hero { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    section { box-shadow:none; break-inside:avoid-page; }
+    .cards { margin-top:14px; }
+    table.cases tr { break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow">MULTI TH MONITOR · QA &amp; SECURITY AUDIT</div>
+    <h1>多温湿度采集监控系统 · 整体测试报告与测试案例</h1>
+    <p>代码审计（安全 / 并发 / 线程安全）+ 端到端功能测试 + 并发压测 + 视图模型冒烟测试</p>
+    <div class="meta">
+      <span>测试日期：2026-12-31</span>
+      <span>目标：MultiTHMonitor（WPF / .NET 8 / EF Core 8 / SQLite）</span>
+      <span>环境：模拟从站 127.0.0.10:502（mbslave）</span>
+      <span>方式：自动化端到端测试（隔离数据库副本）</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="cards">
+    <div class="card"><div class="k">测试用例总数</div><div class="v">47</div><div class="d">覆盖安全 / 功能 / 并发 / VM</div></div>
+    <div class="card"><div class="k">通过</div><div class="v green">47</div><div class="d">通过率 100%</div></div>
+    <div class="card"><div class="k">失败</div><div class="v green">0</div><div class="d">无失败、无阻断缺陷</div></div>
+    <div class="card"><div class="k">执行耗时</div><div class="v">22.8s</div><div class="d">含采集等待与并压测</div></div>
+    <div class="card"><div class="k">审计修复项</div><div class="v">7</div><div class="d">高危 1 / 中危 4 / 低危 2</div></div>
+  </div>
+
+  <section id="summary">
+    <h2>一、结论概要</h2>
+    <div class="callout ok">
+      <b>总体结论：</b>项目主流程功能完整，登录鉴权、密码存储、权限过滤、配方写入、历史趋势与日志分流均通过端到端验证；
+      审计中发现并修复 <b>7 项</b>安全 / 并发 / 稳定性问题。修复前共享单例 DbContext 在多线程并发下会稳定复现 EF 并发异常（16 线程×30 次混合操作出现 15 次异常），
+      修复后同等及更高压力场景均 0 异常。当前版本<b>支持并发访问</b>，关键共享资源（EF 上下文、SQLite 写入、PLC 批量写入、内存队列、UI 回调）均已建立明确的同步机制。
+    </div>
+    <div class="grid2">
+      <div class="callout info">
+        <b>安全能力（已验证）</b>
+        <ul>
+          <li>密码采用 PBKDF2-SHA256（100,000 次迭代、16 字节随机盐）哈希存储，固定时间比较，库内无明文；</li>
+          <li>登录失败不区分“账号不存在/密码错误”，SQL 注入用户名被拒绝；禁用账号不可登录；</li>
+          <li>超级管理员账号在界面与服务层双重禁止删除；普通用户权限删除级联清理；</li>
+          <li>菜单按用户权限过滤（admin 6 / operator 4 / viewer 2），越权菜单不可见；</li>
+          <li>操作日志自动记录操作人；日志/报警分流与清空互不影响；CSV 导出无公式注入风险。</li>
+        </ul>
+      </div>
+      <div class="callout warn">
+        <b>遗留风险与建议（未改动，供决策）</b>
+        <ul>
+          <li><b>默认弱口令与预填：</b>种子账号 admin/admin，登录窗默认回填；建议首次登录强制改密并取消预填；</li>
+          <li><b>无登录限速/锁定：</b>本地桌面应用风险有限，如需多人共用建议增加失败计数延迟或锁定；</li>
+          <li><b>Logs 表无自动清理：</b>大屏 7×24 运行日志持续增长，建议增加保留天数清理策略；</li>
+          <li><b>权限校验位于视图模型层：</b>服务层未校验调用者身份（桌面单机 + 本地库可接受，如需更强隔离可在服务层接入 ICurrentUserService）；</li>
+          <li><b>Modbus 协议无认证：</b>依赖工业网络隔离，建议限制 502 端口访问来源。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="findings">
+    <h2>二、审计发现与修复清单</h2>
+    <table class="findings">
+      <thead><tr><th style="width:62px">编号</th><th style="width:64px">级别</th><th style="width:104px">类别</th><th style="width:330px">问题描述与证据</th><th>修复措施</th><th style="width:72px">状态</th></tr></thead>
+      <tbody><tr>
+      <td class="mono">F-01</td>
+      <td><span class="sev sev-high">高危</span></td>
+      <td>线程安全 / 稳定性</td>
+      <td><b>单例 EF Core DbContext 被多线程并发访问</b><div class="sub">AddDbContext 以 Singleton 注册且仓储全部共享同一 MonitorDbContext；日志写入（采集后台线程）、历史/采集查询与 UI 保存/查询会并发进入 EF。修复前并发探测（16 线程×30 次混合操作）出现 15 次 “A second operation was started on this context instance…”。</div></td>
+      <td>新增 DbAccessGate 全局异步闸门，Repository&lt;T&gt; 所有方法统一串行访问 DbContext；修复后同场景 0 异常（CON-01 20 线程×30 次）。</td>
+      <td><span class="pill fixed">已修复</span></td>
+    </tr><tr>
+      <td class="mono">F-02</td>
+      <td><span class="sev sev-mid">中危</span></td>
+      <td>内存 / 长时运行</td>
+      <td><b>单例 DbContext 持续跟踪日志实体导致内存增长</b><div class="sub">每条日志 Add+Save 后仍以 Unchanged 状态留在 ChangeTracker 中；大屏 7×24 运行时日志持续写入，内存只增不减；且写入失败时 Added 实体滞留会导致后续保存反复失败。</div></td>
+      <td>LogService 保存后（无论成功/失败）调用 IRepository.Detach 分离日志实体；CON-04 验证 100 条日志后跟踪日志实体数为 0。</td>
+      <td><span class="pill fixed">已修复</span></td>
+    </tr><tr>
+      <td class="mono">F-03</td>
+      <td><span class="sev sev-mid">中危</span></td>
+      <td>数据库并发</td>
+      <td><b>SQLite 未启用 WAL 与写锁等待</b><div class="sub">历史采样由独立连接批量写入，同时 EF 写入日志/业务数据，默认 DELETE 日志模式下读写易互锁（database is locked）。</div></td>
+      <td>启动补丁执行 PRAGMA journal_mode=WAL、synchronous=NORMAL、busy_timeout=5000；连接串显式 DefaultTimeout=30；SYS-01 验证 WAL 生效，CON-05 并发读写 2400 行通过。</td>
+      <td><span class="pill fixed">已修复</span></td>
+    </tr><tr>
+      <td class="mono">F-04</td>
+      <td><span class="sev sev-mid">中危</span></td>
+      <td>数据可靠性</td>
+      <td><b>历史采样批量落盘失败时整批数据丢失</b><div class="sub">HistoryService.FlushAsync 先从内存队列出队再写库，写库异常时 catch 后直接 break，已出队批次丢失。</div></td>
+      <td>写入失败时将本批数据重新入队等待下次刷盘，并按队列上限裁剪；瞬时数据库异常不再丢数据。</td>
+      <td><span class="pill fixed">已修复</span></td>
+    </tr><tr>
+      <td class="mono">F-05</td>
+      <td><span class="sev sev-mid">中危</span></td>
+      <td>并发写 PLC</td>
+      <td><b>配方批量写入与参数设置手工写入可交错</b><div class="sub">Modbus 传输层 _ioLock 只保证单帧原子；配方启用需连续写 36 个寄存器，与配置页单点写入并发时可能被插队覆盖，造成 PLC 参数半新半旧。</div></td>
+      <td>新增 PlcWriteGate 全局写闸门，RecipeService 整个写入计划与 ConfigViewModel 单点/位写入均经闸门串行；CON-09 并发验证值合法无脏写。</td>
+      <td><span class="pill fixed">已修复</span></td>
+    </tr><tr>
+      <td class="mono">F-06</td>
+      <td><span class="sev sev-low">低危</span></td>
+      <td>会话切换 / UI 线程</td>
+      <td><b>页面释放后已排队的采集回调仍可能更新旧视图模型</b><div class="sub">MonitorViewModel / ConfigViewModel 的 RunOnUi 使用 SynchronizationContext.Post 排队，切换账号 Dispose 后队列中的旧回调仍会操作 Stations/属性。</div></td>
+      <td>为两个视图模型增加 volatile _disposed 守卫，排队回调执行前检查释放状态；CON-10 验证 Dispose 幂等且后续采集回调不再生效。</td>
+      <td><span class="pill fixed">已修复</span></td>
+    </tr><tr>
+      <td class="mono">F-07</td>
+      <td><span class="sev sev-low">低危</span></td>
+      <td>输入校验</td>
+      <td><b>用户服务层缺少用户名/密码等字段校验</b><div class="sub">用户名/密码/显示名/备注长度与格式此前只在编辑弹窗校验，绕过界面直接调用 IUserService.CreateAsync/UpdateAsync 可写入空密码或非法字段。</div></td>
+      <td>在 UserService 增加业务层兜底校验（用户名 2~32 无空格、密码 3~32、显示名≤32、备注≤100、用户名去空格）；SEC-09 验证全部拒绝。</td>
+      <td><span class="pill fixed">已修复</span></td>
+    </tr></tbody>
+    </table>
+    <p class="small">说明：F-01 / F-02 / F-03 / F-04 / F-05 / F-06 / F-07 均在本次审计中完成修复，并已纳入下方自动化用例回归（CON-01、CON-04、CON-09、CON-10、SYS-01、SEC-09 等）。</p>
+  </section>
+
+  <section id="concurrency">
+    <h2>三、并发与线程安全评估</h2>
+    <p class="lead">项目存在多条并发执行路径：UI 线程（按钮命令 / 页面查询）、采集定时器线程（每秒轮询 + 推送快照）、历史落盘线程（后台批量写入）、日志/报警异步写入、断线重连定时器。各共享资源的同步机制如下：</p>
+    <div class="diagram">
+      <svg viewBox="0 0 1120 318" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei UI, Microsoft YaHei, Segoe UI, sans-serif">
+        <defs>
+          <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="#58a6d8"/></marker>
+          <marker id="arr2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="#2ee0d0"/></marker>
+        </defs>
+        <rect x="0" y="0" width="1120" height="318" rx="10" fill="#0c1f37"/>
+        <!-- sources -->
+        <g font-size="12.5" fill="#dce9f8">
+          <rect x="24" y="26" width="170" height="46" rx="8" fill="#153a60" stroke="#2b5d8c"/>
+          <text x="109" y="54" text-anchor="middle">UI 线程（命令 / 查询）</text>
+          <rect x="24" y="90" width="170" height="46" rx="8" fill="#153a60" stroke="#2b5d8c"/>
+          <text x="109" y="118" text-anchor="middle">采集定时器（1s 轮询）</text>
+          <rect x="24" y="154" width="170" height="46" rx="8" fill="#153a60" stroke="#2b5d8c"/>
+          <text x="109" y="182" text-anchor="middle">历史落盘定时器</text>
+          <rect x="24" y="218" width="170" height="46" rx="8" fill="#153a60" stroke="#2b5d8c"/>
+          <text x="109" y="246" text-anchor="middle">日志 / 报警异步写入</text>
+        </g>
+        <!-- middle gates -->
+        <g font-size="12.5">
+          <rect x="300" y="20" width="190" height="56" rx="9" fill="#0f3b45" stroke="#2ee0d0"/>
+          <text x="395" y="44" text-anchor="middle" fill="#eafffb" font-weight="600">UI 上下文切换</text>
+          <text x="395" y="62" text-anchor="middle" fill="#8fd9d0" font-size="11">Post → Dispatcher + disposed 守卫</text>
+
+          <rect x="300" y="92" width="190" height="56" rx="9" fill="#0f3b45" stroke="#2ee0d0"/>
+          <text x="395" y="116" text-anchor="middle" fill="#eafffb" font-weight="600">DbAccessGate（串行）</text>
+          <text x="395" y="134" text-anchor="middle" fill="#8fd9d0" font-size="11">Repository 全体方法互斥</text>
+
+          <rect x="300" y="164" width="190" height="56" rx="9" fill="#0f3b45" stroke="#2ee0d0"/>
+          <text x="395" y="188" text-anchor="middle" fill="#eafffb" font-weight="600">PlcWriteGate（串行）</text>
+          <text x="395" y="206" text-anchor="middle" fill="#8fd9d0" font-size="11">配方 36 参数 VS 手工单点写</text>
+
+          <rect x="300" y="226" width="190" height="72" rx="9" fill="#0f3b45" stroke="#2ee0d0"/>
+          <text x="395" y="249" text-anchor="middle" fill="#eafffb" font-weight="600">_writeLock / 内存队列</text>
+          <text x="395" y="267" text-anchor="middle" fill="#8fd9d0" font-size="11">日志串行 + 报警去重</text>
+          <text x="395" y="284" text-anchor="middle" fill="#8fd9d0" font-size="11">ConcurrentQueue 缓冲</text>
+        </g>
+        <!-- targets -->
+        <g font-size="12.5" fill="#dce9f8">
+          <rect x="610" y="20" width="180" height="56" rx="9" fill="#163a5f" stroke="#3d7ab8"/>
+          <text x="700" y="43" text-anchor="middle">视图模型绑定集合</text>
+          <text x="700" y="61" text-anchor="middle" fill="#9fc2e8" font-size="11">StationData / Logs / 图表快照</text>
+
+          <rect x="610" y="96" width="180" height="70" rx="9" fill="#163a5f" stroke="#3d7ab8"/>
+          <text x="700" y="120" text-anchor="middle">单例 MonitorDbContext</text>
+          <text x="700" y="138" text-anchor="middle" fill="#9fc2e8" font-size="11">EF Core（非线程安全）</text>
+          <text x="700" y="154" text-anchor="middle" fill="#9fc2e8" font-size="11">Detach 防止跟踪累积</text>
+
+          <rect x="610" y="188" width="180" height="56" rx="9" fill="#163a5f" stroke="#3d7ab8"/>
+          <text x="700" y="211" text-anchor="middle">ModbusTCP Socket</text>
+          <text x="700" y="229" text-anchor="middle" fill="#9fc2e8" font-size="11">_ioLock 单帧事务 + volatile socket</text>
+
+          <rect x="880" y="20" width="210" height="72" rx="9" fill="#1a3352" stroke="#4b86c2"/>
+          <text x="985" y="44" text-anchor="middle" fill="#eaf4ff" font-weight="600">SQLite（WAL 模式）</text>
+          <text x="985" y="62" text-anchor="middle" fill="#9fc2e8" font-size="11">busy_timeout=5000</text>
+          <text x="985" y="78" text-anchor="middle" fill="#9fc2e8" font-size="11">EF 连接 + 历史仓储独立连接</text>
+
+          <rect x="880" y="160" width="210" height="72" rx="9" fill="#1a3352" stroke="#4b86c2"/>
+          <text x="985" y="184" text-anchor="middle" fill="#eaf4ff" font-weight="600">历史采样仓库</text>
+          <text x="985" y="202" text-anchor="middle" fill="#9fc2e8" font-size="11">每次操作新建连接，线程安全</text>
+          <text x="985" y="218" text-anchor="middle" fill="#9fc2e8" font-size="11">失败批次重新入队</text>
+        </g>
+        <!-- arrows -->
+        <g stroke="#58a6d8" stroke-width="1.6" fill="none" marker-end="url(#arr)">
+          <path d="M194 49 C245 49 250 48 300 48"/>
+          <path d="M194 113 C245 113 250 120 300 120"/>
+          <path d="M194 177 C245 177 250 192 300 192"/>
+          <path d="M194 241 C250 241 250 262 300 262"/>
+        </g>
+        <g stroke="#2ee0d0" stroke-width="1.6" fill="none" marker-end="url(#arr2)">
+          <path d="M490 48 L610 48"/>
+          <path d="M490 120 L610 131"/>
+          <path d="M490 192 L610 216"/>
+          <path d="M490 262 C600 308 860 308 985 250"/>
+          <path d="M790 48 C840 48 850 48 880 52"/>
+          <path d="M790 131 C850 131 850 70 880 62"/>
+        </g>
+      </svg>
+    </div>
+    <table>
+      <thead><tr><th style="width:190px">并发路径 / 共享资源</th><th style="width:230px">同步机制</th><th>说明与验证</th></tr></thead>
+      <tbody>
+        <tr><td>EF Core DbContext（全部仓储 / 服务共享）</td><td><b>DbAccessGate</b>（全局 SemaphoreSlim）</td><td>Repository 所有同步/异步方法串行访问；CON-01（20 线程×30 次混合读写）0 异常。</td></tr>
+        <tr><td>日志写入 / 清空 / 删除</td><td><b>LogService._writeLock</b> + DbAccessGate</td><td>日志写入串行化并去重；CON-02 并发 320 条 0 丢失。</td></tr>
+        <tr><td>配方保存 / 启用 / 停用 / 删除</td><td><b>RecipeService._gate</b> + PlcWriteGate</td><td>名称唯一校验与子表覆盖串行；CON-07 并发同名仅 1 成功。</td></tr>
+        <tr><td>PLC 寄存器写入（批量配方与单点配置）</td><td><b>PlcWriteGate</b>（全局写闸门）</td><td>整段配方写入与手工限值写入互斥；CON-09 并发值合法无交错脏值。</td></tr>
+        <tr><td>Modbus TCP Socket</td><td><b>ModbusTCP._ioLock</b>（单帧事务锁）</td><td>“发送一帧+接收一帧”不被插队；CON-08 8 线程并发读一致。</td></tr>
+        <tr><td>历史采样队列 / 落盘 / 清理</td><td><b>ConcurrentQueue</b> + _flushLock（串行刷盘）+ 独立连接</td><td>采集线程只入队，后台批量事务写入；CON-05 并发 2400 行完整。</td></tr>
+        <tr><td>SQLite 文件锁</td><td><b>WAL + busy_timeout 5000 + DefaultTimeout 30</b></td><td>读写可并行，写竞争等待而非立刻报错；SYS-01 验证 journal_mode=wal。</td></tr>
+        <tr><td>UI 绑定属性 / 集合</td><td><b>SynchronizationContext.Post</b> + disposed 守卫</td><td>采集、日志、重连回调统一回 UI 线程；Dispose 后丢弃已排队回调（CON-10）。</td></tr>
+        <tr><td>当前登录用户 / 提示条 / 报警去重</td><td>lock / 独立状态对象 / lock</td><td>CurrentUserService、AlarmLogService._activeKeys 使用锁保护；CON-06 同测点 12 并发仅 1 条日志。</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn">
+      <b>并发能力边界：</b>本系统为单机单进程的桌面监控软件，并发模型按“多线程访问本地共享资源”设计（UI / 采集 / 落盘 / 定时器），并非多客户端网络服务；
+      数据库为本地 SQLite 单文件。若后续扩展为多进程/多客户端同时写同一库，应切换为服务端数据库（PostgreSQL / SQL Server / MySQL）并把 PLC 写入集中到单一服务进程。
+    </div>
+  </section>
+
+  <section id="env">
+    <h2>四、测试环境与方法</h2>
+    <table>
+      <tbody>
+        <tr><th style="width:170px">被测系统</th><td>MultiTHMonitor（MultiTHMonitor.Wpf / ViewModel / BLL / DAL / Core / Communication）</td></tr>
+        <tr><th>运行环境</th><td>Windows，.NET 8，WPF，EF Core 8 + SQLite（Microsoft.Data.Sqlite）</td></tr>
+        <tr><th>模拟设备</th><td>mbslave 模拟从站 127.0.0.10:502，6 站点温湿度、限值、报警启用、状态字共 86 个变量（地址 0~114）</td></tr>
+        <tr><th>测试数据隔离</th><td>复制运行时数据库副本进行测试，清空副本内历史日志保证断言可复现，不写入生产库</td></tr>
+        <tr><th>设备寄存器保护</th><td>测试前备份寄存器 0~119；测试结束用 FC16 整段恢复并逐项比对校验（输出“寄存器 0~119 已恢复为测试前状态”）</td></tr>
+        <tr><th>测试方法</th><td>1）静态代码审计（并发路径、输入校验、鉴权、SQL 参数化、密码存储）；2）自动化端到端测试（DI 容器解析真实服务 + 模拟从站）；3）并发压测（Task.WhenAll / 多线程混合访问）；4）视图模型冒烟；5）dotnet build 全量构建校验（0 警告 0 错误）</td></tr>
+        <tr><th>通过标准</th><td>所有用例实际结果与预期一致；并发场景无未处理异常、无数据丢失/重复；测试后 PLC 与数据库无残留污染</td></tr>
+      </tbody>
+    </table>
+    <div class="callout info">
+      <b>说明：</b>本次自动化测试使用临时隔离工程执行，测试完成后已清理；测试用例步骤与预期结果完整记录在下方“测试案例清单”中，可按表手工复现，或按需固化为正式测试工程。
+    </div>
+  </section>
+
+  <section id="cases">
+    <h2>五、测试案例清单（47 项）</h2>
+    <p class="lead">共 47 项用例：安全与权限 13 项、功能端到端 20 项、并发与线程安全专项 10 项、视图模型冒烟 4 项。全部用例 <b style="color:#128a55">PASS</b>。</p>
+    <h3 class="group-title" id="S1">一、安全与权限测试（13 项）</h3><table class="cases"><thead><tr>
+      <th style="width:84px">编号</th><th style="width:250px">测试项</th>
+      <th>测试步骤 / 验证点</th><th style="width:250px">预期结果</th>
+      <th style="width:64px">结果</th></tr></thead><tbody><tr>
+          <td class="mono">SEC-01</td>
+          <td><b>密码哈希：PBKDF2 加盐、同密码不同盐、非明文存储</b></td>
+          <td>调用 PasswordHasher.Hash(&quot;Abc12345&quot;) 两次，检查哈希格式、随机盐差异与是否包含明文。</td>
+          <td>格式为 100000.盐.哈希 三段；两次哈希不同；结果不含明文。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">SEC-02</td>
+          <td><b>密码校验：正确通过、错误拒绝、篡改哈希拒绝</b></td>
+          <td>分别用正确密码、错误密码、篡改末位字符的哈希、空哈希调用 Verify。</td>
+          <td>仅正确密码返回 true，其余全部拒绝。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">SEC-03</td>
+          <td><b>数据库内所有账号密码均为哈希（无明文/弱口令明文）</b></td>
+          <td>读取 Users 表全部账号密码字段，检查长度/格式/是否明文，并校验 admin/admin 登录。</td>
+          <td>所有密码均为 PBKDF2 哈希（&gt;40 字符且含“.”），无明文 admin/123456；admin 哈希校验通过。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">SEC-04</td>
+          <td><b>登录鉴权：正确凭据登录成功且为超级管理员</b></td>
+          <td>AuthService.LoginAsync(&quot;admin&quot;,&quot;admin&quot;)。</td>
+          <td>返回 admin 用户且判定为超级管理员。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">SEC-05</td>
+          <td><b>登录鉴权：错误密码、不存在账号、SQL 注入用户名均拒绝</b></td>
+          <td>依次尝试错误密码、不存在账号、用户名 &quot;admin&#x27; OR &#x27;1&#x27;=&#x27;1&quot;、&quot;admin&#x27;--&quot;。</td>
+          <td>全部返回 null，不存在登录绕过。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">SEC-06</td>
+          <td><b>登录鉴权：已禁用账号拒绝登录</b></td>
+          <td>创建禁用状态普通用户后调用登录。</td>
+          <td>禁用账号返回 null，不能登录。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">SEC-07</td>
+          <td><b>超级管理员账号不可删除（业务层兜底）</b></td>
+          <td>直接调用 IUserService.DeleteAsync(admin.Id)。</td>
+          <td>抛出“超级管理员账号不可删除”，admin 仍存在。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">SEC-08</td>
+          <td><b>普通用户删除：级联清理菜单权限关联</b></td>
+          <td>创建普通用户并授予 2 个菜单权限，再删除该用户。</td>
+          <td>用户删除成功，UserMenuPermissions 中关联行由 2 变为 0。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">SEC-09</td>
+          <td><b>新建用户校验：重名 / 非法用户名 / 弱密码业务层拒绝</b></td>
+          <td>依次提交重复用户名、过短、含空格、超长用户名；空/过短/过长密码；超长显示名与备注。</td>
+          <td>全部在业务层抛出 InvalidOperationException 拒绝。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">SEC-10</td>
+          <td><b>重置密码：长度校验 / 新密码生效 / 旧密码失效 / 其它字段不变</b></td>
+          <td>重置为 &quot;12&quot;；重置为 &quot;NewPass2&quot;；分别用旧/新密码登录并回读账号字段。</td>
+          <td>过短密码被拒；新密码生效、旧密码失效；显示名/启用/备注均不变。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">SEC-11</td>
+          <td><b>菜单权限：按用户过滤（admin 6 / operator 4 / viewer 2）</b></td>
+          <td>查询 admin、operator、viewer 三个账号的菜单编码。</td>
+          <td>数量分别为 6 / 4 / 2；operator 无 User 菜单，viewer 仅 Alarm 与 Trend。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">SEC-12</td>
+          <td><b>菜单权限：覆盖式授予 / 越权菜单不生效</b></td>
+          <td>把 viewer 权限覆盖为仅 Alarm，检查 Trend 权限，再恢复原权限。</td>
+          <td>仅剩 Alarm；HasPermissionAsync(&quot;Trend&quot;)=false；恢复后为 2 个菜单。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">SEC-13</td>
+          <td><b>操作日志自动记录操作人，且不包含密码明文</b></td>
+          <td>设置当前登录用户为 admin 后写入一条系统日志。</td>
+          <td>日志自动记录 OperatorId=admin.Id、OperatorName=管理员；日志文本不含密码。</td>
+          <td><span class="pill pass">PASS</span></td></tr></tbody></table><h3 class="group-title" id="S2">二、功能端到端测试（20 项）</h3><table class="cases"><thead><tr>
+      <th style="width:84px">编号</th><th style="width:250px">测试项</th>
+      <th>测试步骤 / 验证点</th><th style="width:250px">预期结果</th>
+      <th style="width:64px">结果</th></tr></thead><tbody><tr>
+          <td class="mono">SYS-01</td>
+          <td><b>数据库升级补丁与 WAL：旧库自动具备 Logs/Recipes/RecipeItems/HistorySamples 且开启 WAL</b></td>
+          <td>用原生 SQLite 连接查询 sqlite_master、PRAGMA journal_mode、PRAGMA table_info(Logs)。</td>
+          <td>存在 Users/Menus/UserMenuPermissions/Logs/Variables/Recipes/RecipeItems/HistorySamples；journal_mode=wal；Logs 含操作人字段。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">SYS-02</td>
+          <td><b>Modbus TCP 连接模拟从站并读取寄存器（FC03）</b></td>
+          <td>ModbusTcpClient.Connect(&quot;127.0.0.10&quot;,502)，FC03 读取保持寄存器 0~119 并备份。</td>
+          <td>连接成功，读取 120 个寄存器；保存备份供测试结束恢复。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-01</td>
+          <td><b>实时采集：连接后自动启动，每秒推送 6 站点温湿度/限值快照</b></td>
+          <td>连接从站后等待采集服务推送快照，检查运行状态与快照变量。</td>
+          <td>采集自动启动并保持运行；快照含模块1温度/高限；变量数 ≥ 60。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-02</td>
+          <td><b>变量表解析：Short 0.1 比例换算与 Bool 位解析一致</b></td>
+          <td>读取寄存器 0 原值，按 Short×0.1 换算并与采集快照中的“模块1温度”对比。</td>
+          <td>两者一致（误差 &lt; 0.05）。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-03</td>
+          <td><b>历史记录器：采样入库（6 站点/周期）、分桶查询与统计正确</b></td>
+          <td>HistoryService.Start() 后等待采样入库，查询近 5 分钟趋势。</td>
+          <td>SampleCount&gt;0；6 条站点序列均有数据点；近 5 分钟为原始采样粒度（1 秒桶）。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-04</td>
+          <td><b>历史查询分桶：5 分钟桶均值/极值/计数正确</b></td>
+          <td>在同一 5 分钟桶内写入 2 条模块1样本（20/40、30/60）及其余 5 站点样本，查询约 6 小时跨度。</td>
+          <td>BucketSeconds=300；桶内 Samples=2；Avg/Min/Max 温度=25/20/30，湿度=50/40/60。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-05</td>
+          <td><b>历史趋势导出 CSV：UTF-8 BOM、表头、内容行数正确</b></td>
+          <td>导出近 5 分钟模块1原始采样为 CSV 字节数组。</td>
+          <td>带 UTF-8 BOM；表头为“时间,站点,温度(℃),湿度(%RH),状态”；数据行仅含 1#站点；状态列取值合法。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-06</td>
+          <td><b>历史清理：删除保留期之外的采样，保留期内不受影响</b></td>
+          <td>插入 40 天前的过期样本，调用 CleanupAsync()，再查询该旧时间点。</td>
+          <td>清理条数 ≥ 1；过期时间点查询结果为 0 行。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-07</td>
+          <td><b>报警日志（高限）：写异常日志、自动区分高于高限、同测点去重</b></td>
+          <td>对 2#站点温度连续 3 次调用 AlarmAsync（36.5/37/38℃，高限 35 低限 5）。</td>
+          <td>仅写入 1 条异常日志（Level=Exception/3），描述包含“高于高限 35.0℃”。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-08</td>
+          <td><b>报警日志（低限）：描述低于低限；恢复写正常日志且只写一条</b></td>
+          <td>对 5#站点湿度调用 AlarmAsync（18%，限值 80/20），随后 2 次 RecoverAsync（45/46%）。</td>
+          <td>异常日志包含“低于低限 20.0%”；恢复日志仅 1 条、Level=Normal/0、含当前值 45.0%。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-09</td>
+          <td><b>报警查询与系统日志分流：来源过滤、排除来源、清空保留报警</b></td>
+          <td>分别按来源查询、排除来源查询；调用 ClearExcludingSourceAsync(&quot;设备报警&quot;) 后统计各来源条数。</td>
+          <td>来源过滤结果纯正；清空系统日志后设备报警条数不变、其它来源为 0。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-10</td>
+          <td><b>历史报警事件解析：异常/恢复日志转为结构化事件</b></td>
+          <td>查询近 1 小时历史趋势，检查 AlarmEvents 结构化字段。</td>
+          <td>解析出 ≥3 条事件；2#温度异常 Value=36.5/Limit=35/Direction=高于高限；5#湿度恢复 Value=45。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-11</td>
+          <td><b>配方管理：新增/查询/重名校验/参数非法校验</b></td>
+          <td>新建“整体测试配方”（6 条子项）；提交重名“春季配方”、空名称、201 字说明。</td>
+          <td>保存并读回 6 条子项且数值一致；重名/空名/超长说明均被拒绝。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-12</td>
+          <td><b>配方启用：36 个参数写入 PLC 且读回一致，启用标记互斥</b></td>
+          <td>启用整体测试配方，并逐项读取 36 个 PLC 寄存器/位。</td>
+          <td>WrittenCount=36；6 站点 4 个限值与 2 个报警启用位读回一致；仅该配方 IsEnabled=true。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-13</td>
+          <td><b>配方修改后重新启用：更新子表并覆盖写入 PLC</b></td>
+          <td>把各站点温度高限 +1 后保存，再次启用并读回。</td>
+          <td>模块1温度高限读回 31.5；子表仍为 6 条（覆盖更新）。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-14</td>
+          <td><b>配方停用：只取消启用标记，不改动 PLC 寄存器</b></td>
+          <td>调用 DisableAsync 后比较 PLC 限值前后值。</td>
+          <td>IsEnabled=false；PLC 寄存器数值未发生变化。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-15</td>
+          <td><b>配方删除：主表与子表一并清理</b></td>
+          <td>调用 DeleteAsync 后查询主表与子表。</td>
+          <td>配方主表查询为 null；RecipeItems 中该配方记录为 0 条。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-16</td>
+          <td><b>参数设置写入 PLC：合法值写入成功并读回一致</b></td>
+          <td>ConfigViewModel.CommitLimitAsync(1#站点, &quot;TempHigh&quot;, &quot;36.5&quot;)，读回后再写回 35.0。</td>
+          <td>两次均返回 true；PLC 中读回 36.5 / 35.0（误差 &lt; 0.11）。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-17</td>
+          <td><b>参数设置写入校验：非数字 / 空值 / NaN 拒绝且不改动 PLC</b></td>
+          <td>依次提交 &quot;abc&quot;、&quot;&quot;、&quot;NaN&quot;、&quot;Infinity&quot; 写入温度高限。</td>
+          <td>全部返回 false；PLC 数值保持不变。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">FUN-18</td>
+          <td><b>配方启用未连接时失败：返回明确错误且不写寄存器</b></td>
+          <td>断开 Modbus 后对新建配方调用 EnableAsync；随后重新连接。</td>
+          <td>返回失败且消息含“未连接”；配方未标记启用、寄存器无写入；重连成功。</td>
+          <td><span class="pill pass">PASS</span></td></tr></tbody></table><h3 class="group-title" id="S3">三、并发与线程安全专项（10 项）</h3><table class="cases"><thead><tr>
+      <th style="width:84px">编号</th><th style="width:250px">测试项</th>
+      <th>测试步骤 / 验证点</th><th style="width:250px">预期结果</th>
+      <th style="width:64px">结果</th></tr></thead><tbody><tr>
+          <td class="mono">CON-01</td>
+          <td><b>共享 DbContext 混合并发：20 线程 × 30 次 EF 读写 0 异常</b></td>
+          <td>20 个线程各执行 30 次混合 EF 操作（写/查日志、查用户、查配方、写历史、查变量、仓储查询）。</td>
+          <td>错误数 0（审计修复前同场景 16 线程×30 次曾出现 15 次 DbContext 并发异常）。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">CON-02</td>
+          <td><b>并发写日志：8 线程 × 40 条 = 320 条全部落库、无丢失无重复</b></td>
+          <td>8 个线程各写入 40 条唯一日志，汇总校验。</td>
+          <td>共 320 条全部落库；消息无重复、无丢失；操作人字段完整。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">CON-03</td>
+          <td><b>并发混合压力：配方保存 + 日志写入 + 用户查询 + 历史写入同时进行 0 异常</b></td>
+          <td>8 个并发任务同时执行：保存配方 + 写日志 + 查询用户 + 写历史 + 写日志。</td>
+          <td>异常数 0；8 个配方全部保存成功。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">CON-04</td>
+          <td><b>单例 DbContext 不累积跟踪实体：写入日志后跟踪器 Logs 实体数为 0</b></td>
+          <td>连续写入 100 条日志后读取单例 MonitorDbContext.ChangeTracker 的 LogEntity 条目数。</td>
+          <td>跟踪的日志实体数 = 0（保存后即分离，无内存累积）。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">CON-05</td>
+          <td><b>历史数据并发写入 + 查询：2400 行写入完整、查询无异常</b></td>
+          <td>4 个线程各插入 600 行历史样本，同时 4 个线程并发执行分桶查询与原始查询。</td>
+          <td>异常数 0；最终原始查询返回 2400 行。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">CON-06</td>
+          <td><b>报警并发去重：同测点 12 并发只写 1 条异常；4 个不同测点并发各写 1 条</b></td>
+          <td>12 个并发任务对同一测点调用 AlarmAsync；随后 4 个不同测点各 5 并发调用 AlarmAsync。</td>
+          <td>同测点仅 1 条异常日志；4 个不同测点各产生 1 条。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">CON-07</td>
+          <td><b>并发创建同名配方：仅 1 个成功，其余被拒绝且无脏数据</b></td>
+          <td>6 个并发任务以相同名称保存配方。</td>
+          <td>1 个成功、5 个被业务拒绝，无未知异常；数据库仅 1 条同名配方。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">CON-08</td>
+          <td><b>Modbus 并发读：8 线程 × 25 次 FC03 全部成功且数据一致</b></td>
+          <td>8 个线程各执行 25 次 FC03 读取 60 个寄存器，与基线逐项比对。</td>
+          <td>全部成功且每次读取内容与基线一致。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">CON-09</td>
+          <td><b>PLC 写入互斥：配方启用与手工写入并发执行均成功、寄存器值合法</b></td>
+          <td>同时执行 RecipeService.EnableAsync 与 ConfigViewModel.CommitLimitAsync(1# TempLow=8.5)。</td>
+          <td>两者均成功；PLC 温度低限读回为 10.5 或 8.5（无交错脏值）。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">CON-10</td>
+          <td><b>视图模型释放安全：Dispose 幂等、释放后采集回调不再更新页面</b></td>
+          <td>对 ConfigViewModel、MonitorViewModel 连续调用 Dispose 两次，并等待后台采集事件。</td>
+          <td>无异常抛出，释放后回调不再操作页面（disposed 守卫）。</td>
+          <td><span class="pill pass">PASS</span></td></tr></tbody></table><h3 class="group-title" id="S4">四、视图模型冒烟测试（4 项）</h3><table class="cases"><thead><tr>
+      <th style="width:84px">编号</th><th style="width:250px">测试项</th>
+      <th>测试步骤 / 验证点</th><th style="width:250px">预期结果</th>
+      <th style="width:64px">结果</th></tr></thead><tbody><tr>
+          <td class="mono">VM-01</td>
+          <td><b>登录视图模型：默认账号登录成功并触发事件</b></td>
+          <td>新建 LoginViewModel，默认 admin/admin，执行 LoginCommand。</td>
+          <td>命令可执行；触发 LoginSucceeded 且用户为 admin；ErrorMessage 为空。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">VM-02</td>
+          <td><b>登录视图模型：错误密码提示错误且不触发登录成功；空密码禁用登录</b></td>
+          <td>输入错误密码执行登录；清空用户名后检查命令状态。</td>
+          <td>不触发登录成功事件；ErrorMessage 含“用户名或密码错误”；CanExecute=false。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">VM-03</td>
+          <td><b>用户管理：选中超级管理员时删除不可用且命令被拦截</b></td>
+          <td>当前用户 admin，刷新 UserViewModel 并选中 admin，检查 CanDeleteSelected 并执行删除命令。</td>
+          <td>CanManage=true、CanDeleteSelected=false；不弹确认框；admin 仍存在。</td>
+          <td><span class="pill pass">PASS</span></td></tr><tr>
+          <td class="mono">VM-04</td>
+          <td><b>历史趋势视图模型：查询后摘要/KPI/报警事件/图表快照完整</b></td>
+          <td>刷新 TrendViewModel（最近 24 小时），检查统计、事件、KPI 与图表快照。</td>
+          <td>StationStats=6；AlarmEvents&gt;0；AlarmCount≥2；ChartSnapshot 非空；KPI 非空；Dispose 正常。</td>
+          <td><span class="pill pass">PASS</span></td></tr></tbody></table>
+  </section>
+
+  <section id="cleanup">
+    <h2>六、测试后清理与回归结果</h2>
+    <ul>
+      <li>模拟从站寄存器恢复：测试结束已用备份数据整段写回 0~119 并回读比对一致；</li>
+      <li>数据库：仅使用隔离副本，运行时数据库未被测试写入；</li>
+      <li>临时自动化工程与截图已清理，解决方案 <span class="mono">dotnet build MultiTHMonitor.sln</span> 结果 0 警告 0 错误；</li>
+      <li>本次修复点已由对应自动化用例回归覆盖（SEC-07/09、SYS-01、CON-01/04/05/06/08/09/10 等）。</li>
+    </ul>
+    <div class="callout ok">
+      <b>最终判定：</b>整体测试 <b>47/47 通过</b>；修复后系统在目标运行场景（单机大屏、7×24 采集、历史落盘、多页面并发操作）下线程安全、数据一致性与权限控制均满足要求。建议按“遗留风险与建议”逐步加固默认口令与日志保留策略。
+    </div>
+  </section>
+</div>
+<footer>多温湿度采集监控系统 · 整体测试报告与测试案例 · 自动生成于 2026-12-31</footer>
+</body>
+</html>

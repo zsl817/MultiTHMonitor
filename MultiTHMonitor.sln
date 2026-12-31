@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37531.7 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MultiTHMonitor.Wpf", "MultiTHMonitor.Wpf\MultiTHMonitor.Wpf.csproj", "{8D642772-EF55-4825-AB46-9D09319548EC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MultiTHMonitor.ViewModel", "MultiTHMonitor.ViewModel\MultiTHMonitor.ViewModel.csproj", "{4AC3AB8B-9B4E-49CD-A50B-D9E69B01EB6A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MultiTHMonitor.BLL", "MultiTHMonitor.BLL\MultiTHMonitor.BLL.csproj", "{1E9587BF-FD4C-4E4C-B7D2-9780530A4A2C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MultiTHMonitor.DAL", "MultiTHMonitor.DAL\MultiTHMonitor.DAL.csproj", "{0BE23883-9606-41F6-8697-69307040B786}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MultiTHMonitor.Communication", "MultiTHMonitor.Communication\MultiTHMonitor.Communication.csproj", "{5331AED1-E981-4EA7-8B81-E00B27EC6CB2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MultiTHMonitor.Core", "MultiTHMonitor.Core\MultiTHMonitor.Core.csproj", "{48A362E7-37A2-4B03-931A-DC9F706F028C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8D642772-EF55-4825-AB46-9D09319548EC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8D642772-EF55-4825-AB46-9D09319548EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8D642772-EF55-4825-AB46-9D09319548EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8D642772-EF55-4825-AB46-9D09319548EC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4AC3AB8B-9B4E-49CD-A50B-D9E69B01EB6A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4AC3AB8B-9B4E-49CD-A50B-D9E69B01EB6A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4AC3AB8B-9B4E-49CD-A50B-D9E69B01EB6A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4AC3AB8B-9B4E-49CD-A50B-D9E69B01EB6A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1E9587BF-FD4C-4E4C-B7D2-9780530A4A2C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1E9587BF-FD4C-4E4C-B7D2-9780530A4A2C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1E9587BF-FD4C-4E4C-B7D2-9780530A4A2C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1E9587BF-FD4C-4E4C-B7D2-9780530A4A2C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0BE23883-9606-41F6-8697-69307040B786}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0BE23883-9606-41F6-8697-69307040B786}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0BE23883-9606-41F6-8697-69307040B786}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0BE23883-9606-41F6-8697-69307040B786}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5331AED1-E981-4EA7-8B81-E00B27EC6CB2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5331AED1-E981-4EA7-8B81-E00B27EC6CB2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5331AED1-E981-4EA7-8B81-E00B27EC6CB2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5331AED1-E981-4EA7-8B81-E00B27EC6CB2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{48A362E7-37A2-4B03-931A-DC9F706F028C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{48A362E7-37A2-4B03-931A-DC9F706F028C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{48A362E7-37A2-4B03-931A-DC9F706F028C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{48A362E7-37A2-4B03-931A-DC9F706F028C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {D1DD4FA0-EB59-4028-96EE-596DC9FAD9E8}
+	EndGlobalSection
+EndGlobal
